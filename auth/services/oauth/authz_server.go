@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/lestrrat-go/jwx/jwt"
@@ -365,6 +366,9 @@ func (s *authzServer) validateIssuer(vContext *validationContext) error {
 		vContext.requester = requester
 	}
 
+	if kidDID, _, _ := strings.Cut(vContext.kid, "#"); kidDID != vContext.jwtBearerToken.Issuer() {
+		return fmt.Errorf(errInvalidIssuerKeyFmt, errors.New("signing key does not belong to jwt.iss"))
+	}
 	validationTime := vContext.jwtBearerToken.IssuedAt()
 	if _, err := s.keyResolver.ResolveSigningKey(vContext.kid, &validationTime); err != nil {
 		return fmt.Errorf(errInvalidIssuerKeyFmt, err)

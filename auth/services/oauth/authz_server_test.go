@@ -348,6 +348,15 @@ func TestService_validateIssuer(t *testing.T) {
 		err := ctx.oauthService.validateIssuer(tokenCtx)
 		assert.EqualError(t, err, "invalid jwt.issuer key ID: not found")
 	})
+	t.Run("signing key does not belong to issuer", func(t *testing.T) {
+		ctx := createContext(t)
+
+		tokenCtx := validContext()
+		tokenCtx.kid = authorizerSigningKeyID.String()
+
+		err := ctx.oauthService.validateIssuer(tokenCtx)
+		assert.EqualError(t, err, "invalid jwt.issuer key ID: signing key does not belong to jwt.iss")
+	})
 }
 
 func TestService_validateSubject(t *testing.T) {
